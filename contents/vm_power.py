@@ -5,9 +5,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import nr_compute  # noqa: E402
-import nr_rundeck  # noqa: E402
-from nr_rundeck import config  # noqa: E402
+import nr_compute
+import nr_rundeck
+from nr_rundeck import config
 
 WANT = {"start": "running", "stop": "stopped", "restart": "restarted"}
 

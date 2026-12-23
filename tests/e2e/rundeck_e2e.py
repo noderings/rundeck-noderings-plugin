@@ -44,8 +44,12 @@ OFFER = {
 def http(method, url, body=None, headers=None, ctype="application/json"):
     data = None
     if body is not None:
-        data = body if isinstance(body, bytes) else (body.encode() if isinstance(body, str) else json.dumps(body).encode())
-    req = urllib.request.Request(url, data=data, method=method, headers={"Accept": "application/json", **(headers or {})})
+        data = (
+            body if isinstance(body, bytes) else (body.encode() if isinstance(body, str) else json.dumps(body).encode())
+        )
+    req = urllib.request.Request(
+        url, data=data, method=method, headers={"Accept": "application/json", **(headers or {})}
+    )
     if data is not None:
         req.add_header("Content-Type", ctype)
     try:
@@ -61,7 +65,9 @@ def rd(method, path, body=None, ctype="application/json"):
 
 
 def nr(method, path, body=None):
-    return http(method, f"{NR}{path}", body, {"Authorization": f"Bearer {NR_TOKEN}", "User-Agent": "rundeck-noderings-e2e"})
+    return http(
+        method, f"{NR}{path}", body, {"Authorization": f"Bearer {NR_TOKEN}", "User-Agent": "rundeck-noderings-e2e"}
+    )
 
 
 def step(msg):
@@ -96,7 +102,10 @@ def job(name, commands, extra=None):
             "commands": commands,
             "pluginConfig": {
                 "LogFilter": [
-                    {"type": "key-value-data", "config": {"logData": "true", "regex": r"^RUNDECK:DATA:\s*([^\s]+?)\s*=\s*(.+)$"}}
+                    {
+                        "type": "key-value-data",
+                        "config": {"logData": "true", "regex": r"^RUNDECK:DATA:\s*([^\s]+?)\s*=\s*(.+)$"},
+                    }
                 ]
             },
         },
@@ -125,7 +134,7 @@ def nr_step(kind, **config):
     return {"type": kind, "nodeStep": False, "configuration": {"api_token": "keys/noderings/token", **config}}
 
 
-def main():  # noqa: PLR0915
+def main():
     created = {"zone": None, "key": None, "project": False, "acl": False}
     tmp = tempfile.mkdtemp()
     try:
@@ -136,7 +145,9 @@ def main():  # noqa: PLR0915
         rd("POST", f"/storage/keys/project/{PROJECT}/noderings/token", NR_TOKEN, "application/x-rundeck-data-password")
         rd("POST", f"/system/acl/{PROJECT}-nodes.aclpolicy", node_source_acl(PROJECT), "application/yaml")
         created["acl"] = True
-        subprocess.run(["ssh-keygen", "-q", "-t", "rsa", "-b", "3072", "-m", "PEM", "-N", "", "-f", f"{tmp}/k"], check=True)
+        subprocess.run(
+            ["ssh-keygen", "-q", "-t", "rsa", "-b", "3072", "-m", "PEM", "-N", "", "-f", f"{tmp}/k"], check=True
+        )
         with open(f"{tmp}/k", "rb") as fh:
             rd("POST", "/storage/keys/noderings/id_rsa", fh.read(), "application/octet-stream")
 
@@ -171,8 +182,22 @@ def main():  # noqa: PLR0915
             job(
                 "create",
                 [
-                    nr_step("noderings-vm-create", hostname=f"{RUN}-vm", ssh_keys=RUN, tags=RUN, distro="ubuntu_24_04", **OFFER),
-                    nr_step("noderings-dns-record", zone=ZONE, name="web", type="A", values="${data.noderings_ipv4}", ttl="300"),
+                    nr_step(
+                        "noderings-vm-create",
+                        hostname=f"{RUN}-vm",
+                        ssh_keys=RUN,
+                        tags=RUN,
+                        distro="ubuntu_24_04",
+                        **OFFER,
+                    ),
+                    nr_step(
+                        "noderings-dns-record",
+                        zone=ZONE,
+                        name="web",
+                        type="A",
+                        values="${data.noderings_ipv4}",
+                        ttl="300",
+                    ),
                 ],
             ),
             job(
@@ -199,7 +224,9 @@ def main():  # noqa: PLR0915
         run_job(ids["create"])
         print(f"   create job took {time.time() - t0:.0f} s")
         vm = next(
-            v for v in nr("GET", "/v1/virtual-machines?page=0&pageSize=-1")["virtualMachines"] if v["hostname"] == f"{RUN}-vm"
+            v
+            for v in nr("GET", "/v1/virtual-machines?page=0&pageSize=-1")["virtualMachines"]
+            if v["hostname"] == f"{RUN}-vm"
         )
         recs = nr("GET", f"/v1/dns/zones/{zone['id']}/records?page=0&pageSize=100")["records"]
         web = next(r for r in recs if r["name"].rstrip(".") == "web" and r["type"] == "A")
@@ -217,7 +244,9 @@ def main():  # noqa: PLR0915
             sources = rd("GET", f"/project/{PROJECT}/sources")
             raise AssertionError(f"node source never listed the VM: {list(nodes)}; sources: {sources}")
         node = nodes[f"{RUN}-vm"]
-        print(f"   {RUN}-vm: hostname={node['hostname']} tags={node['tags']} ssh-key={node.get('ssh-key-storage-path')}")
+        print(
+            f"   {RUN}-vm: hostname={node['hostname']} tags={node['tags']} ssh-key={node.get('ssh-key-storage-path')}"
+        )
         assert node["hostname"] == vm["ipv4"]
 
         step("Job: run a command on the VM over SSH")
@@ -238,7 +267,9 @@ def main():  # noqa: PLR0915
         step("Job: delete the VM and the record")
         run_job(ids["cleanup"])
         left = [
-            v for v in nr("GET", "/v1/virtual-machines?page=0&pageSize=-1")["virtualMachines"] if v["hostname"] == f"{RUN}-vm"
+            v
+            for v in nr("GET", "/v1/virtual-machines?page=0&pageSize=-1")["virtualMachines"]
+            if v["hostname"] == f"{RUN}-vm"
         ]
         assert not left, left
         print("\nEND TO END PASSED")
@@ -279,7 +310,9 @@ def main():  # noqa: PLR0915
             except RuntimeError as exc:
                 print(f"   project: {exc}")
         vms = [
-            v["hostname"] for v in nr("GET", "/v1/virtual-machines?page=0&pageSize=-1")["virtualMachines"] if RUN in v["hostname"]
+            v["hostname"]
+            for v in nr("GET", "/v1/virtual-machines?page=0&pageSize=-1")["virtualMachines"]
+            if RUN in v["hostname"]
         ]
         print(f"   VMs left after cleanup: {vms or 'none'}")
         sys.stdout.flush()

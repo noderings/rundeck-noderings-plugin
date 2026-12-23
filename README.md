@@ -188,9 +188,9 @@ COPY rundeck-noderings-plugin-0.1.0.zip /home/rundeck/libext/
 ## Development
 
 ```shell
-pip install pytest pyyaml ruff
-pytest                          # unit tests against an in-memory NodeRings API
-ruff check . && ruff format --check .
+pip install -r requirements-dev.txt   # or: make venv
+make check                      # Ruff lint and format check, then the unit tests (in-memory NodeRings API)
+make fmt                        # apply Ruff's fixes and formatting
 python3 build.py                # writes build/rundeck-noderings-plugin-<version>.zip
 ```
 

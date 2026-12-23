@@ -1,0 +1,4 @@
+# Tools for `make check`. The plugin itself has no dependencies.
+pytest>=8
+pyyaml>=6
+ruff==0.17.6

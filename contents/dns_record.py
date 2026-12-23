@@ -5,10 +5,10 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import nr_dns  # noqa: E402
-import nr_rundeck  # noqa: E402
-from nr_client import is_not_found  # noqa: E402
-from nr_rundeck import config, config_list  # noqa: E402
+import nr_dns
+import nr_rundeck
+from nr_client import is_not_found
+from nr_rundeck import config, config_list
 
 
 def find_zone(client, zone):
@@ -46,7 +46,7 @@ def apply(client, env=None, out=None):
             return False
         try:
             client.delete_dns_record(zone["id"], rel, rtype)
-        except Exception as exc:  # pylint: disable=broad-except
+        except Exception as exc:
             if not is_not_found(exc):
                 raise
         print(f"Deleted {label}.", file=out)

@@ -5,10 +5,10 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import nr_compute  # noqa: E402
-import nr_rundeck  # noqa: E402
-from nr_client import Waiter, is_not_found  # noqa: E402
-from nr_rundeck import config  # noqa: E402
+import nr_compute
+import nr_rundeck
+from nr_client import Waiter, is_not_found
+from nr_rundeck import config
 
 
 def delete(client, env=None, out=None):
@@ -23,7 +23,7 @@ def delete(client, env=None, out=None):
     def call():
         try:
             client.delete_virtual_machine(vm["id"])
-        except Exception as exc:  # pylint: disable=broad-except
+        except Exception as exc:
             if not is_not_found(exc):
                 raise
         return True

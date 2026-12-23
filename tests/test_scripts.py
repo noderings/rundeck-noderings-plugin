@@ -37,7 +37,7 @@ def test_create_orders_and_outputs_job_data(client, env, fake):
     body = fake.created_vm_bodies[-1]
     assert body["hostname"] == "web-1" and body["distro"] == "DISTRO_DEBIAN_13"
     assert body["tags"] == ["rundeck", "web"]
-    assert body["sshKeyIds"] == [list(fake.ssh_keys)[0]]
+    assert body["sshKeyIds"] == [next(iter(fake.ssh_keys))]
     assert f"RUNDECK:DATA:noderings_vm_id={vm['id']}" in log
     assert "RUNDECK:DATA:noderings_ipv4=192.0.2.50" in log
     assert "Ordering web-1: SC-GC-1C-1G-20 from Cheap Host in Ashburn" in log
@@ -78,7 +78,7 @@ def test_create_refuses_or_reuses_an_existing_vm(client, env, fake):
     create(client, env)
     with pytest.raises(nr_rundeck.StepFailure, match="already exists"):
         create(client, env)
-    vm, log = create(client, env, RD_CONFIG_IF_EXISTS="reuse")
+    _vm, log = create(client, env, RD_CONFIG_IF_EXISTS="reuse")
     assert "nothing ordered" in log and len(fake.created_vm_bodies) == 1
 
 
@@ -131,7 +131,7 @@ def test_node_source(client, env, fake):
 
 def test_dns_record_set_idempotent_and_delete(client, env, fake):
     fake("https://api.noderings.com/v1/dns/zones", "POST", b'{"name":"example.com"}', {}, 1)
-    zone_id = list(fake.zones)[0]
+    zone_id = next(iter(fake.zones))
     env.update(
         RD_CONFIG_ZONE="example.com",
         RD_CONFIG_NAME="www",

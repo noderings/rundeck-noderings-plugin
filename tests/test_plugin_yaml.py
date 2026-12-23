@@ -24,4 +24,7 @@ def test_config_names_match_what_the_scripts_read():
         source = (ROOT / "contents" / p["script-file"]).read_text() + (ROOT / "contents" / "nr_rundeck.py").read_text()
         read = set(re.findall(r'config(?:_list|_bool)?\("([a-z_]+)"', source))
         names = {c["name"] for c in p["config"]}
-        assert read <= names | {"username", "ssh_key_storage_path", "tag_filter", "running_only"}, (p["name"], read - names)
+        assert read <= names | {"username", "ssh_key_storage_path", "tag_filter", "running_only"}, (
+            p["name"],
+            read - names,
+        )

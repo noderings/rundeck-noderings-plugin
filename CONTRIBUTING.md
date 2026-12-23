@@ -4,8 +4,9 @@ Thanks for helping improve the NodeRings plugin for Rundeck.
 
 1. Open an issue describing the bug or change before large pull requests.
 2. Fork the repository and create a topic branch.
-3. Run `pytest` and `ruff check . && ruff format --check .`; both must pass. The unit tests
-   use the in-memory API in `tests/fakeapi.py`, so they need no token.
+3. Run `make check` (Ruff 0.17.6 lint and format check, then the unit tests); it must pass.
+   `make venv` installs the tools and `make fmt` fixes what Ruff can. The unit tests use the
+   in-memory API in `tests/fakeapi.py`, so they need no token.
 4. Add tests for new behaviour. A new setting goes in `plugin.yaml` and in the script that
    reads it; `tests/test_plugin_yaml.py` checks they match.
 5. For changes that reach the API or Rundeck, run `tests/e2e/rundeck_e2e.py` (see the

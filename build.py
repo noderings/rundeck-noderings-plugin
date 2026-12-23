@@ -24,7 +24,9 @@ def version():
     if len(sys.argv) > 1:
         return sys.argv[1].removeprefix("v")
     try:
-        tag = subprocess.run(["git", "describe", "--tags", "--exact-match"], cwd=ROOT, capture_output=True, text=True, check=True)
+        tag = subprocess.run(
+            ["git", "describe", "--tags", "--exact-match"], cwd=ROOT, capture_output=True, text=True, check=True
+        )
         return tag.stdout.strip().removeprefix("v")
     except (subprocess.CalledProcessError, FileNotFoundError):
         text = (ROOT / "contents" / "nr_version.py").read_text()

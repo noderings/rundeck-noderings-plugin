@@ -5,9 +5,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import nr_compute  # noqa: E402
-import nr_rundeck  # noqa: E402
-from nr_rundeck import config, config_list, data  # noqa: E402
+import nr_compute
+import nr_rundeck
+from nr_rundeck import config, config_list, data
 
 
 def create(client, env=None, out=None):
@@ -35,7 +35,10 @@ def create(client, env=None, out=None):
                 sort=config("sort", "price", env),
                 provider=config("provider", None, env),
             )
-            print(f"Ordering {hostname}: {plan} from {offer['provider_name']} in {city}, {country}.", file=out or sys.stdout)
+            print(
+                f"Ordering {hostname}: {plan} from {offer['provider_name']} in {city}, {country}.",
+                file=out or sys.stdout,
+            )
         keys = nr_compute.resolve_ssh_keys(client, config_list("ssh_keys", env))
         password = config("password", None, env)
         if not keys and not password:
@@ -57,7 +60,10 @@ def create(client, env=None, out=None):
             timeout=timeout,
         )
     view = nr_compute.vm_view(vm)
-    print(f"{hostname} is {view['power_state']} at {vm.get('ipv4') or vm.get('ipv6')} ({vm['id']}).", file=out or sys.stdout)
+    print(
+        f"{hostname} is {view['power_state']} at {vm.get('ipv4') or vm.get('ipv6')} ({vm['id']}).",
+        file=out or sys.stdout,
+    )
     data("noderings_vm_id", vm.get("id"), out)
     data("noderings_ipv4", vm.get("ipv4"), out)
     data("noderings_ipv6", vm.get("ipv6"), out)
